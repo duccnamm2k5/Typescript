@@ -1,78 +1,71 @@
+import axios from "axios";
+import { SubmitHandler, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+
+interface FormData {
+  name: string;
+  image: string;
+  price: number;
+}
+
 function Add() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>();
+
+  const onSubmit: SubmitHandler<FormData> = async (values) => {
+    console.log("submit", values);
+    await axios.post("http://localhost:3000/products", values);
+    toast.success("Thêm thành công");
+  };
+
   return (
     <div>
       <h1>Thêm mới</h1>
-      <form>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className="mb-3">
-          <label htmlFor="text" className="form-label">
-            Text
+          <label htmlFor="name" className="form-label">
+            Name
           </label>
-          <input type="text" className="form-control" id="text" />
+          <input
+            {...register("name", { required: "Tên là bắt buộc" })}
+            type="text"
+            className="form-control"
+            id="name"
+          />
+          {errors.name && <div className="text-danger">{errors.name.message}</div>}
         </div>
 
         <div className="mb-3">
-          <label htmlFor="radio" className="form-label">
-            Radio
+          <label htmlFor="image" className="form-label">
+            Image
           </label>
-          <div className="form-check">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="flexCheck1"
-            />
-            <label className="form-check-label" htmlFor="flexCheck1">
-              checkbox 1
-            </label>
-          </div>
-          <div className="form-check">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="flexCheck2"
-            />
-            <label className="form-check-label" htmlFor="flexCheck2">
-              checkbox 2
-            </label>
-          </div>
+          <input
+            {...register("image", { required: "Link ảnh là bắt buộc" })}
+            type="text"
+            className="form-control"
+            id="image"
+          />
+          {errors.image && <div className="text-danger">{errors.image.message}</div>}
         </div>
 
         <div className="mb-3">
-          <label htmlFor="radio" className="form-label">
-            Checkbox
+          <label htmlFor="price" className="form-label">
+            Price
           </label>
-          <div className="form-check">
-            <input
-              className="form-check-input"
-              type="radio"
-              name="flexRadioDefault"
-              id="flexRadio1"
-            />
-            <label className="form-check-label" htmlFor="flexRadio1">
-              Checkbox 1
-            </label>
-          </div>
-          <div className="form-check">
-            <input
-              className="form-check-input"
-              type="radio"
-              name="flexRadioDefault"
-              id="flexRadio2"
-            />
-            <label className="form-check-label" htmlFor="flexRadio2">
-              Checkbox 2
-            </label>
-          </div>
-        </div>
-
-        <div className="mb-3">
-          <label htmlFor="selectOption" className="form-label">
-            Select - option
-          </label>
-          <select className="form-select">
-            <option value={1}>One</option>
-            <option value={2}>Two</option>
-            <option value={3}>Three</option>
-          </select>
+          <input
+            {...register("price", {
+              required: "Giá là bắt buộc",
+              valueAsNumber: true,
+              min: { value: 1, message: "Giá phải lớn hơn 0" },
+            })}
+            type="number"
+            className="form-control"
+            id="price"
+          />
+          {errors.price && <div className="text-danger">{errors.price.message}</div>}
         </div>
 
         <button type="submit" className="btn btn-primary">
